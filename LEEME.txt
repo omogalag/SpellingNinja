@@ -1,0 +1,31 @@
+SPELLING NINJA 2.0
+==================
+
+INSTALACIÓN EN GITHUB PAGES
+1. Haz una copia de seguridad de tu index.html anterior.
+2. Copia index.html y sw.js en la carpeta publicada de tu repositorio SpellingNinja.
+3. Conserva el logo original Spelling_Ninja_Small.png en esa misma carpeta.
+4. Guarda los cambios (commit) y abre tu URL habitual cuando GitHub Pages termine de publicar.
+5. Comprueba Learn, Practice, Challenge y el audio en un dispositivo real.
+
+El ZIP no contiene el PNG original porque no fue adjuntado. Si falta, el HTML intenta cargarlo desde el repositorio original; si no está disponible, muestra SN. El archivo index.html se puede abrir también de manera local para probar la interfaz. El service worker necesita HTTPS o localhost.
+
+FUNCIONES
+- Learn: 26 letras, guía aproximada en español, IPA y audio de nombres de letras (inglés estadounidense preferido).
+- Practice: A1 (33), A2 (32), B1 (32), All (97), lista personalizada; barajado sin reemplazo, anterior/siguiente y audio.
+- Challenge: 5/10/20 palabras (o menos si la lista no alcanza), dictado, audio lento, una calificación por pregunta, retroalimentación y repaso de errores.
+- Listas propias: hasta 200 palabras únicas de 1 a 30 letras A-Z, separadas por espacios, comas o saltos de línea. Se guardan localmente en el navegador cuando está disponible.
+- Tema claro/oscuro, pantalla completa o vista expandida interna, interfaz responsive.
+- No hay cuentas, bases de datos, dependencias externas de JavaScript ni recopilación de resultados.
+
+OFFLINE
+En la primera visita con conexión, el service worker intenta guardar el HTML y el logo local. Espera a que el indicador diga App cached for offline use. El audio utiliza las voces del navegador/dispositivo. No se incluyen archivos de audio y no se garantiza voz offline: instala una voz inglesa local si tu sistema lo permite. La voz estadounidense es preferida, pero el navegador puede utilizar otra voz inglesa.
+
+VALIDACIÓN REALIZADA
+- Comprobación sintáctica de JavaScript y service worker con Node.js.
+- Pruebas de interfaz con Chromium, cargando el HTML en una página de prueba: 26 tarjetas, revelar/restablecer, recorrido A1 sin repetición, reinicio sin repetición inmediata, navegación, listas personalizadas y validación, cálculo de resultados, repaso de errores y ausencia de desbordamiento horizontal a 320, 360, 768 y 1280 px.
+- Escritura de preferencias en almacenamiento simulado y ausencia de errores de JavaScript durante esas pruebas.
+- No se pudo verificar la navegación HTTPS/local, el almacenamiento tras recarga real, el service worker offline ni la reproducción audible debido a las restricciones del entorno de pruebas. Verifícalos en tu repositorio antes de dar por cerrada esta actualización.
+- No se ha publicado ni modificado tu repositorio original.
+
+Los 97 términos únicos del archivo inicial se conservan: se eliminó la segunda aparición de suitcase en A2 y se asignó receipt solamente a A2. Las etiquetas de nivel conservan la clasificación original restante; no se realizó una nueva validación formal MCER.

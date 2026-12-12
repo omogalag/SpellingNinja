@@ -1,668 +1,73 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <link rel="icon" type="image/png" href="https://raw.githubusercontent.com/omogalag/OTTO/main/favicon.ico">
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
-  <title>Spelling Ninja</title>
-  <style>
-    :root {
-      --bg: #0b1120;
-      --card: #111827;
-      --primary: #eed93f;
-      --text: #e5eefc;
-      --muted: #f5f3b9;
-      --border: #23314d;
-      --accent: #172036;
-      --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
-      --radius: 20px;
-    }
-
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    html {
-      scroll-behavior: smooth;
-    }
-
-    body {
-      margin: 0;
-      font-family: Arial, Helvetica, sans-serif;
-      background: linear-gradient(180deg, #060b16 0%, var(--bg) 100%);
-      color: var(--text);
-    }
-
-    .title-wrap {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-    }
-
-    .logo {
-      width: 84px;
-      height: 84px;
-      object-fit: contain;
-    }
-
-    header {
-      padding: 18px 16px 10px;
-      text-align: center;
-    }
-
-    header h1 {
-      margin: 0;
-      font-size: clamp(1.9rem, 7vw, 2.8rem);
-      color: var(--primary);
-      line-height: 1.1;
-    }
-
-    header p {
-      margin: 8px auto 0;
-      max-width: 760px;
-      color: var(--muted);
-      font-size: clamp(0.95rem, 3.8vw, 1rem);
-      line-height: 1.5;
-    }
-
-    .container {
-      width: min(1040px, calc(100% - 20px));
-      margin: 0 auto 28px;
-      display: grid;
-      gap: 16px;
-    }
-
-    .panel {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      box-shadow: var(--shadow);
-      padding: 18px;
-    }
-
-    .panel h2 {
-      margin: 0 0 8px;
-      color: var(--primary);
-      font-size: clamp(1.2rem, 5vw, 1.5rem);
-      line-height: 1.2;
-    }
-
-    .panel p {
-      margin: 0 0 14px;
-      color: var(--muted);
-      line-height: 1.5;
-      font-size: clamp(0.95rem, 3.8vw, 1rem);
-    }
-
-    .section-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: rgba(238, 217, 63, 0.12);
-      color: var(--primary);
-      border: 1px solid rgba(238, 217, 63, 0.22);
-      padding: 8px 12px;
-      border-radius: 999px;
-      font-size: 0.88rem;
-      margin-bottom: 12px;
-      font-weight: 700;
-    }
-
-    .controls {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      margin-bottom: 16px;
-      width: 100%;
-    }
-
-    .word-controls {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      width: 100%;
-    }
-
-    label {
-      color: var(--muted);
-      font-size: 0.96rem;
-      font-weight: 700;
-    }
-
-    button,
-    select {
-      width: 100%;
-      min-height: 58px;
-      border: 1px solid var(--border);
-      background: var(--primary);
-      color: #000;
-      padding: 14px 16px;
-      border-radius: 16px;
-      font-size: clamp(1rem, 4.2vw, 1.08rem);
-      font-weight: 700;
-      line-height: 1.2;
-      text-align: center;
-      white-space: normal;
-      word-break: break-word;
-    }
-
-    button {
-      cursor: pointer;
-      transition: transform 0.2s ease, opacity 0.2s ease;
-      touch-action: manipulation;
-    }
-
-    button:active {
-      transform: scale(0.98);
-    }
-
-    .alphabet-tools {
-      position: static;
-      background: transparent;
-      border: 0;
-      border-radius: 18px;
-      padding: 0;
-      margin-bottom: 18px;
-      width: 100%;
-      backdrop-filter: none;
-    }
-
-    .alphabet-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 12px;
-    }
-
-    .flip-card {
-      perspective: 1000px;
-      height: 112px;
-      cursor: pointer;
-    }
-
-    .word-card {
-      width: 100%;
-      max-width: 420px;
-      height: 180px;
-      margin: 0 auto;
-    }
-
-    .flip-card-inner {
-      position: relative;
-      width: 100%;
-      height: 100%;
-      transition: transform 0.6s;
-      transform-style: preserve-3d;
-    }
-
-    .flip-card.flipped .flip-card-inner {
-      transform: rotateY(180deg);
-    }
-
-    .flip-face {
-      position: absolute;
-      inset: 0;
-      border-radius: 18px;
-      backface-visibility: hidden;
-      -webkit-backface-visibility: hidden;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 12px;
-      border: 1px solid var(--border);
-      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.28);
-    }
-
-    .flip-front {
-      background: #0f172a;
-      color: var(--primary);
-      font-size: clamp(2.2rem, 8vw, 3rem);
-    }
-
-    .flip-back {
-      background: var(--primary);
-      color: #000;
-      transform: rotateY(180deg);
-      line-height: 1.4;
-      font-size: clamp(1rem, 4.8vw, 1.3rem);
-      padding: 14px;
-    }
-
-    .card-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .card-main {
-      font-size: clamp(2.5rem, 10vw, 3.5rem);
-      font-weight: 400;
-      line-height: 1;
-    }
-
-    .card-sub {
-      font-size: clamp(0.78rem, 3vw, 0.92rem);
-      opacity: 0.82;
-      font-weight: 700;
-      letter-spacing: 0.4px;
-      text-transform: uppercase;
-    }
-
-    .word-front {
-      font-size: clamp(2rem, 9vw, 3rem);
-      letter-spacing: 1px;
-      text-transform: uppercase;
-      font-weight: 400;
-    }
-
-    .word-back {
-      letter-spacing: 1px;
-      white-space: normal;
-      word-break: break-word;
-      overflow-wrap: anywhere;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 16px;
-      font-size: clamp(1rem, 4.8vw, 1.35rem);
-    }
-
-    .result-area {
-      display: grid;
-      gap: 14px;
-      margin-top: 8px;
-    }
-
-    .generated-wrap {
-      display: grid;
-      place-items: center;
-      min-height: 200px;
-      background: linear-gradient(180deg, #0d1528 0%, #131d33 100%);
-      border: 1px solid var(--border);
-      border-radius: 24px;
-      padding: 18px;
-    }
-
-    .legend {
-      color: var(--muted);
-      font-size: 0.92rem;
-      text-align: center;
-      line-height: 1.4;
-    }
-
-    .footer {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      padding: 16px;
-      margin-top: 8px;
-      border-top: 1px solid var(--border);
-      color: var(--muted);
-      font-size: 0.9rem;
-      text-align: center;
-    }
-
-    @media (min-width: 641px) {
-      .container {
-        width: min(1100px, calc(100% - 32px));
-        gap: 22px;
-        margin-bottom: 40px;
-      }
-
-      .panel {
-        padding: 22px;
-      }
-
-      .controls {
-        display: flex;
-        flex-direction: row;
-        flex-wrap: wrap;
-        gap: 12px;
-        align-items: stretch;
-      }
-
-      .controls > * {
-        flex: 1 1 220px;
-        width: 100%;
-      }
-
-      .word-controls {
-        display: flex;
-        flex-direction: row;
-        flex-wrap: wrap;
-        gap: 12px;
-      }
-
-      .word-controls select {
-        min-width: 220px;
-      }
-
-      .alphabet-grid {
-        grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-        gap: 14px;
-      }
-
-      .flip-card {
-        height: 132px;
-      }
-
-      .word-card {
-        height: 170px;
-      }
-    }
-.tabs {
-  display: flex;
-  gap: 10px;
-  padding: 10px 10px 15px;
-
-}
-
-.tab {
-  background: #1a2440;
-  color: #eed93f;
-  border: 1px solid var(--border);
-}
-
-.tab.active {
-  background: var(--primary);
-  color: #000;
-}
-
-/* Móvil */
-@media (max-width: 640px) {
-  .tab {
-    flex: 1;
-  }
-}
-
-/* Computador */
-@media (min-width: 641px) {
-  .tabs {
-    justify-content: center;
-    max-width: 520px;
-    margin: 0 auto;
-  }
-
-  .tab {
-    flex: 0 0 550px;
-  }
-}
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1120">
+<title>Spelling Ninja</title>
+<link rel="icon" href="./Spelling_Ninja_Small.png">
+<style>
+:root{color-scheme:dark;--bg:#0b1120;--panel:#111a2c;--surface:#18243b;--line:#2b3852;--text:#edf2ff;--muted:#aab8d0;--yellow:#eed93f;--ink:#131a28;--good:#79e1af;--bad:#ff9a9a;--shadow:0 12px 36px #0003;--r:20px}
+:root[data-theme=light]{color-scheme:light;--bg:#f4f6fa;--panel:#fff;--surface:#edf1f7;--line:#d0d8e6;--text:#16233b;--muted:#506078;--yellow:#eed93f;--ink:#131a28;--good:#14683b;--bad:#b52b36;--shadow:0 12px 30px #23314d12}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button,select,input,textarea{font:inherit}button,select{min-height:44px}button{cursor:pointer}button:disabled{opacity:.48;cursor:not-allowed}button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #799dff;outline-offset:3px}button{touch-action:manipulation}button,select,input,textarea{border:1px solid var(--line);border-radius:12px}button{background:var(--surface);color:var(--text);padding:10px 15px;font-weight:650}button:not(:disabled):hover{filter:brightness(1.12)}button.primary{background:var(--yellow);color:var(--ink);border-color:var(--yellow)}button.quiet{background:transparent}select,input,textarea{background:var(--bg);color:var(--text);padding:11px 13px;max-width:100%}textarea{width:100%;resize:vertical;min-height:110px}input{width:100%;min-height:52px}label{display:block;font-size:.86rem;font-weight:650;color:var(--muted);margin-bottom:5px}[hidden]{display:none!important}h1,h2,h3,p{margin:0}h2{font-size:clamp(1.3rem,4vw,1.65rem);line-height:1.2}h3{font-size:1rem}small,.muted{color:var(--muted);font-size:.88rem} .shell{max-width:1040px;margin:auto;padding:18px clamp(12px,3vw,28px) 24px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:22px}.brand{display:flex;align-items:center;gap:12px;min-width:0}.logo{width:58px;height:58px;object-fit:contain;flex:none}.logo-fallback{width:52px;height:52px;border-radius:15px;background:var(--yellow);color:var(--ink);font-weight:900;display:grid;place-items:center;flex:none}h1{font-size:clamp(1.32rem,4.5vw,2rem);line-height:1.15;letter-spacing:-.05em}.version{font-size:.72rem;color:var(--muted);letter-spacing:.07em}.top-tools{display:flex;gap:8px}.icon-btn{display:grid;place-items:center;width:44px;padding:8px;flex:none}.icon-btn svg,.audio svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.intro{color:var(--muted);margin-bottom:17px}.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:5px;background:var(--panel);border:1px solid var(--line);border-radius:16px;margin-bottom:20px}.tab{border:0;background:transparent;color:var(--muted);padding:11px 5px}.tab[aria-selected=true]{background:var(--yellow);color:var(--ink)}.panel{border:1px solid var(--line);background:var(--panel);border-radius:var(--r);padding:clamp(14px,3vw,26px);box-shadow:var(--shadow)}.heading{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:18px}.heading p{margin-top:5px}.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.actions>*{flex:1 1 auto}.alphabet{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.letter{min-width:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--surface);display:grid;grid-template-rows:1fr auto}.flip{background:transparent;border:0;border-radius:0;display:grid;place-content:center;gap:3px;text-align:center;min-height:90px;padding:9px 3px;overflow-wrap:anywhere;width:100%}.letter-back .big,.letter-back .hint{display:block}.letter-back .hint{margin-top:5px}.flip .big{font-size:clamp(1.6rem,5vw,2.3rem);line-height:1.1;letter-spacing:-.04em}.flip.revealed{background:var(--yellow);color:var(--ink)}.letter .audio{border:0;border-top:1px solid var(--line);border-radius:0;min-height:44px;padding:7px;display:grid;place-items:center}.hint{font-size:.73rem;opacity:.8;font-weight:500}.custom{margin:0 0 18px;border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--surface)}summary{cursor:pointer;font-weight:650}.custom p{margin:8px 0}.custom .actions{margin-top:8px}.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}.fields select{width:100%}.fields.single{grid-template-columns:1fr}.practice-layout{max-width:690px;margin:auto}.progress-label{display:flex;justify-content:space-between;gap:10px;margin-bottom:8px;font-size:.85rem;color:var(--muted)}progress{appearance:none;width:100%;height:7px;border:0;border-radius:20px;background:var(--surface);display:block;overflow:hidden;margin-bottom:15px}progress::-webkit-progress-bar{background:var(--surface)}progress::-webkit-progress-value{background:var(--yellow);border-radius:20px}progress::-moz-progress-bar{background:var(--yellow);border-radius:20px}.word-flip{width:100%;min-height:210px;display:grid;place-content:center;gap:10px;padding:22px 14px;background:var(--surface);border:1px solid var(--line);border-radius:18px;text-align:center;overflow-wrap:anywhere}.word-flip.revealed{background:var(--yellow);color:var(--ink)}.word-main{font-size:clamp(1.8rem,7vw,3.25rem);font-weight:750;line-height:1.15;letter-spacing:-.035em;word-break:break-word}.spelling{font-size:clamp(1rem,3.8vw,1.5rem);line-height:1.6;font-weight:650;overflow-wrap:anywhere}.audio-row,.nav-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.audio-row button{display:flex;align-items:center;justify-content:center;gap:8px;padding:10px 8px}.audio-row svg{flex:none}.note{text-align:center;margin-top:14px;font-size:.84rem;color:var(--muted)}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}.stat{padding:11px 5px;border-radius:13px;text-align:center;background:var(--surface);border:1px solid var(--line)}.stat strong{display:block;font-size:1.5rem;line-height:1.25;font-variant-numeric:tabular-nums}.stat small{font-size:.76rem}.listen-stage{display:grid;justify-items:center;gap:10px;padding:24px 12px;background:var(--surface);border-radius:16px;border:1px solid var(--line);margin-bottom:15px;text-align:center}.listen-main{width:72px;height:72px;border-radius:50%;display:grid;place-items:center}.listen-main svg{width:31px;height:31px}.answer-row{display:flex;gap:8px;align-items:stretch;margin-top:6px}.answer-row input{min-width:0}.feedback{margin:12px 0;min-height:24px;font-weight:650;overflow-wrap:anywhere}.good{color:var(--good)}.bad{color:var(--bad)}.results{text-align:center;display:grid;gap:14px}.score{font-size:clamp(2.8rem,12vw,4.6rem);font-weight:800;line-height:1;color:var(--text)}.mistakes{text-align:left;border:1px solid var(--line);border-radius:12px;padding:10px 14px}.mistakes ul{margin:6px 0;padding-left:22px;overflow-wrap:anywhere}.status{display:flex;gap:8px;align-items:center;color:var(--muted);font-size:.78rem;margin-top:14px}.dot{width:8px;height:8px;border-radius:50%;background:var(--muted);flex:none}.dot.online{background:var(--good)}footer{text-align:center;font-size:.82rem;color:var(--muted);padding:25px 0 0}body.expanded .shell{max-width:1500px}body.expanded footer,body.expanded .intro{display:none}.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.message{font-size:.86rem;margin-top:9px;overflow-wrap:anywhere}.section-gap{margin-top:12px}
+@media(min-width:540px){.alphabet{grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}.flip{min-height:104px}.fields.single{grid-template-columns:minmax(180px,320px)}}@media(min-width:850px){.alphabet{grid-template-columns:repeat(7,minmax(0,1fr))}.logo{width:72px;height:72px}.top{margin-bottom:26px}}@media(max-width:350px){.top{gap:5px}.brand{gap:5px}.logo{width:40px;height:40px}.top-tools{gap:4px}.audio-row button{font-size:.84rem}.answer-row{flex-direction:column}}@media(prefers-reduced-motion:no-preference){button{transition:background .15s,filter .15s} .flip,.word-flip{transition:background .18s,color .18s}}@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+</style>
 </head>
 <body>
-  <header>
-    <div class="title-wrap">
-      <img src="https://raw.githubusercontent.com/omogalag/SpellingNinja/refs/heads/main/Spelling_Ninja_Small.png" alt="Ninja Bee" class="logo">
-      <h1>Spelling Ninja</h1>
-    </div>
-    <p>Tap the cards to practice spelling.</p>
-  </header>
-
-  <div class="tabs">
-    <button id="showAlphabet" class="tab active">Learn</button>
-    <button id="showWords" class="tab">Practice</button>
-  </div>
-
-  <main class="container">
-    <section class="panel" id="alphabetSection">
-      <div class="section-badge">Alphabet Flip Cards</div>
-      <div class="alphabet-tools">
-        <div class="controls">
-          <button id="flipAllLettersBtn" type="button">Flip all</button>
-          <button id="resetLettersBtn" type="button">Reset</button>
-        </div>
-      </div>
-
-      <div class="alphabet-grid" id="alphabetGrid"></div>
-    </section>
-
-    <section class="panel" id="wordSection">
-      <div class="section-badge">Word Practice by Level</div>
-      <div class="controls word-controls">
-        <select id="levelSelect">
-          <option value="all">All</option>
-          <option value="a1">A1</option>
-          <option value="a2">A2</option>
-          <option value="b1">B1</option>
-        </select>
-        <button id="generateWordBtn" type="button">Generate word</button>
-      </div>
-      <div class="result-area">
-        <div class="generated-wrap" id="generatedWrap"></div>
-        <div class="legend">Say it, spell it, say it again.🔄</div>
-      </div>
-    </section>
-  </main>
-
-  <script>
-    const alphabet = [
-      { display: 'Aa', char: 'A', sound: '/ei/' },
-      { display: 'Bb', char: 'B', sound: '/bi/' },
-      { display: 'Cc', char: 'C', sound: '/si/' },
-      { display: 'Dd', char: 'D', sound: '/di/' },
-      { display: 'Ee', char: 'E', sound: '/i/' },
-      { display: 'Ff', char: 'F', sound: '/ef/' },
-      { display: 'Gg', char: 'G', sound: '/yi/' },
-      { display: 'Hh', char: 'H', sound: '/eich/' },
-      { display: 'Ii', char: 'I', sound: '/ai/' },
-      { display: 'Jj', char: 'J', sound: '/yei/' },
-      { display: 'Kk', char: 'K', sound: '/kei/' },
-      { display: 'Ll', char: 'L', sound: '/el/' },
-      { display: 'Mm', char: 'M', sound: '/em/' },
-      { display: 'Nn', char: 'N', sound: '/en/' },
-      { display: 'Oo', char: 'O', sound: '/ou/' },
-      { display: 'Pp', char: 'P', sound: '/pi/' },
-      { display: 'Qq', char: 'Q', sound: '/kiu/' },
-      { display: 'Rr', char: 'R', sound: '/ar/' },
-      { display: 'Ss', char: 'S', sound: '/es/' },
-      { display: 'Tt', char: 'T', sound: '/ti/' },
-      { display: 'Uu', char: 'U', sound: '/iu/' },
-      { display: 'Vv', char: 'V', sound: '/vi/' },
-      { display: 'Ww', char: 'W', sound: '/dábliu/' },
-      { display: 'Xx', char: 'X', sound: '/eks/' },
-      { display: 'Yy', char: 'Y', sound: '/uai/' },
-      { display: 'Zz', char: 'Z', sound: '/zi/' }
-    ];
-
-    const letterMap = {
-      A: 'ei',
-      B: 'bi',
-      C: 'si',
-      D: 'di',
-      E: 'i',
-      F: 'ef',
-      G: 'yi',
-      H: 'eich',
-      I: 'ai',
-      J: 'yei',
-      K: 'kei',
-      L: 'el',
-      M: 'em',
-      N: 'en',
-      O: 'ou',
-      P: 'pi',
-      Q: 'kiu',
-      R: 'ar',
-      S: 'es',
-      T: 'ti',
-      U: 'iu',
-      V: 'vi',
-      W: 'dábliu',
-      X: 'eks',
-      Y: 'uai',
-      Z: 'zi'
-    };
-
-    const wordsByLevel = {
-      a1: [
-        'map','key','bag','cup','hat','pen','bed','box','toy','dish','coin','lock','rope','bell','nail','jar','lid','hook','mat','fan','tap','stick','leaf','seed','bone','stone','shell','bowl','brush','clock','gate','flag','card'
-      ],
-      a2: [
-        'wallet','mirror','ladder','pillow','ticket','basket','button','carpet','bottle','helmet','suitcase','drawer','blanket','candle','bucket','handle','pocket','zipper','towel','sponge','receipt','tray','shelf','necklace','bracelet','suitcase','stamp','envelope','folder','calendar','battery','remote','speaker'
-      ],
-      b1: [
-        'receipt','luggage','shelter','device','surface','evidence','engine','border','pattern','feature','resource','network','signal','impact','benefit','challenge','method','process','system','strategy','solution','context','concept','detail','issue','option','result','factor','element','function','role','trend','value'
-      ]
-    };
-
-    const alphabetGrid = document.getElementById('alphabetGrid');
-    const generatedWrap = document.getElementById('generatedWrap');
-    const levelSelect = document.getElementById('levelSelect');
-    const flipAllLettersBtn = document.getElementById('flipAllLettersBtn');
-    const resetLettersBtn = document.getElementById('resetLettersBtn');
-    const generateWordBtn = document.getElementById('generateWordBtn');
-
-    function randomIndex(max) {
-      return Math.floor(Math.random() * max);
-    }
-
-    function wordToSpelling(word) {
-      const parts = word
-        .toUpperCase()
-        .split('')
-        .map(letter => letterMap[letter] || letter.toLowerCase());
-
-      return '/' + parts.join(' - ') + '/';
-    }
-
-    function createFlipCard(frontText, backText, extraClass = '') {
-      const card = document.createElement('div');
-      card.className = `flip-card ${extraClass}`.trim();
-      card.setAttribute('role', 'button');
-      card.setAttribute('tabindex', '0');
-      card.setAttribute('aria-label', `Flip card for ${frontText}`);
-
-      const inner = document.createElement('div');
-      inner.className = 'flip-card-inner';
-
-      const front = document.createElement('div');
-      front.className = `flip-face flip-front ${extraClass === 'word-card' ? 'word-front' : ''}`.trim();
-
-      if (extraClass === 'word-card') {
-        front.textContent = frontText;
-      } else {
-        front.innerHTML = `
-          <div class="card-stack">
-            <div class="card-main">${frontText}</div>
-          </div>
-        `;
-      }
-
-      const back = document.createElement('div');
-      back.className = `flip-face flip-back ${extraClass === 'word-card' ? 'word-back' : ''}`.trim();
-
-      if (extraClass === 'word-card') {
-        back.innerHTML = `
-          <div style="display:flex; flex-direction:column; gap:10px; align-items:center; justify-content:center;">
-            <div style="font-size:1.4rem; font-weight:600;">${frontText}</div>
-            <div style="font-size:1.6rem;">${backText}</div>
-          </div>
-        `;
-      } else {
-        back.innerHTML = `
-          <div class="card-stack">
-            <div class="card-main" style="font-size:clamp(1.3rem, 6vw, 1.8rem); font-weight:500;">${backText}</div>
-          </div>
-        `;
-      }
-
-      inner.appendChild(front);
-      inner.appendChild(back);
-      card.appendChild(inner);
-
-      function toggleCard() {
-        card.classList.toggle('flipped');
-      }
-
-      card.addEventListener('click', toggleCard);
-      card.addEventListener('keydown', function (event) {
-        if (event.key === 'Enter' || event.key === ' ') {
-          event.preventDefault();
-          toggleCard();
-        }
-      });
-
-      return card;
-    }
-
-    function renderAlphabetCards() {
-      alphabetGrid.innerHTML = '';
-      alphabet.forEach(item => {
-        const card = createFlipCard(item.char, item.sound);
-        alphabetGrid.appendChild(card);
-      });
-    }
-
-    function getWordsForLevel(level) {
-      if (level === 'all') {
-        return [...wordsByLevel.a1, ...wordsByLevel.a2, ...wordsByLevel.b1];
-      }
-      return wordsByLevel[level] ? [...wordsByLevel[level]] : [];
-    }
-
-    function renderGeneratedWord() {
-      const selectedLevel = levelSelect.value;
-      const words = getWordsForLevel(selectedLevel);
-
-      generatedWrap.innerHTML = '';
-
-      if (!words.length) {
-        generatedWrap.textContent = 'No words available.';
-        return;
-      }
-
-      const chosen = words[randomIndex(words.length)];
-      const card = createFlipCard(chosen.toUpperCase(), wordToSpelling(chosen), 'word-card');
-      generatedWrap.appendChild(card);
-    }
-
-    flipAllLettersBtn.addEventListener('click', function () {
-      const cards = alphabetGrid.querySelectorAll('.flip-card');
-      cards.forEach(card => card.classList.add('flipped'));
-    });
-
-    resetLettersBtn.addEventListener('click', function () {
-      const cards = alphabetGrid.querySelectorAll('.flip-card');
-      cards.forEach(card => card.classList.remove('flipped'));
-    });
-
-    generateWordBtn.addEventListener('click', function () {
-      renderGeneratedWord();
-    });
-
-    const alphabetSection = document.getElementById('alphabetSection');
-    const wordSection = document.getElementById('wordSection');
-    const showAlphabet = document.getElementById('showAlphabet');
-    const showWords = document.getElementById('showWords');
-
-    showAlphabet.addEventListener('click', () => {
-      alphabetSection.style.display = 'block';
-      wordSection.style.display = 'none';
-      showAlphabet.classList.add('active');
-      showWords.classList.remove('active');
-    });
-
-    showWords.addEventListener('click', () => {
-      alphabetSection.style.display = 'none';
-      wordSection.style.display = 'block';
-      showWords.classList.add('active');
-      showAlphabet.classList.remove('active');
-    });
-
-    renderAlphabetCards();
-    renderGeneratedWord();
-    wordSection.style.display = 'none';
-  </script>
-
-  <footer class="footer">
-  <p>Every letter you spell builds your voice in English.💛<br><br>By Ninja Master Omar Mogollón 🥷</p>
-  </footer>
+<div class="shell">
+<header class="top"><div class="brand"><img id="logo" class="logo" src="./Spelling_Ninja_Small.png" alt="" width="72" height="72"><span id="logoFallback" class="logo-fallback" hidden aria-hidden="true">SN</span><div><h1>Spelling Ninja</h1><div class="version">VERSION 2.0</div></div></div><div class="top-tools"><button id="theme" class="icon-btn" type="button" aria-label="Switch to light theme" title="Switch theme"></button><button id="fullscreen" class="icon-btn" type="button" aria-label="Enter full screen" title="Full screen"></button></div></header>
+<p class="intro">Learn the alphabet. Practice spelling. Challenge yourself.</p>
+<nav class="tabs" role="tablist" aria-label="Learning mode"><button id="tabLearn" class="tab" role="tab" aria-controls="learn" aria-selected="true">Learn</button><button id="tabPractice" class="tab" role="tab" aria-controls="practice" aria-selected="false" tabindex="-1">Practice</button><button id="tabChallenge" class="tab" role="tab" aria-controls="challenge" aria-selected="false" tabindex="-1">Challenge</button></nav>
+<main>
+<section id="learn" class="panel" role="tabpanel" aria-labelledby="tabLearn"><div class="heading"><div><h2>English Alphabet</h2><p class="muted">Tap a letter to see its pronunciation.</p></div><div class="actions"><button id="flipAll">Flip all</button><button id="resetAll">Reset</button></div></div><div class="alphabet" id="alphabet"></div><p class="note">American English · Approx. = Spanish pronunciation guide · IPA = phonetic transcription</p></section>
+<section id="practice" class="panel" role="tabpanel" aria-labelledby="tabPractice" hidden><div class="heading"><div><h2>Word Practice</h2><p class="muted">Say it, spell it, say it again.</p></div></div><div class="practice-layout"><div class="fields single"><div><label for="practiceLevel">Word list</label><select id="practiceLevel" class="level"></select></div></div><div id="customPractice"></div><div class="progress-label"><span id="practiceCount"></span><span id="practicePercent"></span></div><progress id="practiceProgress" aria-label="Practice list progress"></progress><button id="wordCard" class="word-flip" aria-pressed="false"><span class="word-main" id="practiceWord"></span><span class="spelling" id="practiceSpelling" hidden></span><span class="hint" id="practiceHint">Tap to reveal the spelling</span></button><div class="audio-row"><button class="audio" id="listenWord">Listen to the word</button><button class="audio" id="listenSpelling">Listen to the spelling</button></div><div class="nav-row"><button id="prevWord">Previous</button><button class="primary" id="nextWord">Next word</button></div><p class="note" id="practiceNote"></p></div></section>
+<section id="challenge" class="panel" role="tabpanel" aria-labelledby="tabChallenge" hidden><div class="heading"><div><h2>Spelling Challenge</h2><p class="muted">Listen to the word and type it correctly.</p></div></div><div class="practice-layout"><div id="challengeSetup"><div class="fields"><div><label for="challengeLevel">Word list</label><select id="challengeLevel" class="level"></select></div><div><label for="challengeLength">Questions</label><select id="challengeLength"><option>5</option><option selected>10</option><option>20</option></select></div></div><div id="customChallenge"></div><p id="setupInfo" class="muted"></p><button class="primary section-gap" id="startChallenge" style="width:100%">Start challenge</button></div><div id="challengePlay" hidden><div class="stats"><div class="stat"><small>Correct</small><strong id="correct">0</strong></div><div class="stat"><small>Incorrect</small><strong id="incorrect">0</strong></div><div class="stat"><small>Question</small><strong id="question">1/10</strong></div></div><progress id="challengeProgress" aria-label="Questions answered"></progress><div class="listen-stage"><button id="challengeListen" class="primary audio listen-main" aria-label="Listen to the word"></button><strong>Listen to the word</strong><button class="quiet" id="slowListen">Listen slowly</button></div><form id="answerForm"><label for="answer">Your answer</label><div class="answer-row"><input id="answer" type="text" lang="en" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" maxlength="40" placeholder="Type the word here…"><button id="checkAnswer" class="primary" type="submit">Check</button></div></form><p id="feedback" class="feedback" role="status" aria-live="polite"></p><div class="nav-row"><button id="endChallenge">End round</button><button class="primary" id="nextQuestion" disabled>Next question</button></div></div><div id="challengeResults" class="results" hidden><h3>Round results</h3><div id="score" class="score"></div><p id="summary"></p><div id="mistakesBox" class="mistakes" hidden><h3>Words to review</h3><ul id="mistakes"></ul></div><button class="primary" id="reviewMistakes">Review mistakes</button><button id="newChallenge">New challenge</button></div></div></section>
+<div class="status"><span class="dot" id="connectionDot"></span><span id="connection"></span></div><p class="message muted" id="audioStatus" role="status" aria-live="polite"></p>
+</main><footer>Every letter you spell builds your voice in English. 💛<br>By Ninja Master Omar Mogollón 🥷</footer>
+</div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const ICONS={audio:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4zM15 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/></svg>',sun:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></svg>',moon:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 15.5A9 9 0 0 1 8.5 3.5 9 9 0 1 0 20.5 15.5Z"/></svg>',expand:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></svg>',collapse:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h5V3m13 5h-5V3M8 21v-5H3m13 5v-5h5"/></svg>'};
+const LETTERS=[['A','ei','eɪ','ay'],['B','bi','biː','bee'],['C','si','siː','see'],['D','di','diː','dee'],['E','i','iː','ee'],['F','ef','ɛf','eff'],['G','djí','dʒiː','gee'],['H','eich','eɪtʃ','aitch'],['I','ai','aɪ','eye'],['J','djei','dʒeɪ','jay'],['K','kei','keɪ','kay'],['L','el','ɛl','ell'],['M','em','ɛm','em'],['N','en','ɛn','en'],['O','ou','oʊ','oh'],['P','pi','piː','pee'],['Q','kiu','kjuː','cue'],['R','ar','ɑɹ','are'],['S','es','ɛs','ess'],['T','ti','tiː','tee'],['U','iu','juː','you'],['V','vi','viː','vee'],['W','dábliu','ˈdʌbəljuː','double you'],['X','eks','ɛks','ex'],['Y','uai','waɪ','why'],['Z','zi','ziː','zee']];
+const letterMap=new Map(LETTERS.map(l=>[l[0],l]));
+const WORDS={a1:'map key bag cup hat pen bed box toy dish coin lock rope bell nail jar lid hook mat fan tap stick leaf seed bone stone shell bowl brush clock gate flag card'.split(' '),a2:'wallet mirror ladder pillow ticket basket button carpet bottle helmet suitcase drawer blanket candle bucket handle pocket zipper towel sponge receipt tray shelf necklace bracelet stamp envelope folder calendar battery remote speaker'.split(' '),b1:'luggage shelter device surface evidence engine border pattern feature resource network signal impact benefit challenge method process system strategy solution context concept detail issue option result factor element function role trend value'.split(' ')};
+const storage={get(k){try{return localStorage.getItem('spelling-ninja-2:'+k)}catch{return null}},set(k,v){try{localStorage.setItem('spelling-ninja-2:'+k,v)}catch{}}};
+const validWord=w=>/^[a-z]{1,30}$/.test(w);const unique=a=>[...new Set(a)];
+let custom=[];try{const saved=JSON.parse(storage.get('custom')||'[]');if(Array.isArray(saved))custom=unique(saved.filter(w=>typeof w==='string'&&validWord(w))).slice(0,200)}catch{}
+function pool(level){return level==='custom'?[...custom]:level==='all'?unique(Object.values(WORDS).flat()):[...(WORDS[level]||[])]}
+function shuffle(a){const out=[...a];for(let i=out.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[out[i],out[j]]=[out[j],out[i]]}return out}
+function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e}
+function audioIcon(button){button.insertAdjacentHTML('afterbegin',ICONS.audio)}
+const logo=$('logo');let logoTried=false;function logoError(){if(!logoTried){logoTried=true;logo.src='https://raw.githubusercontent.com/omogalag/SpellingNinja/refs/heads/main/Spelling_Ninja_Small.png'}else{logo.hidden=true;$('logoFallback').hidden=false}}logo.addEventListener('error',logoError);if(logo.complete&&!logo.naturalWidth)logoError();
+let theme=storage.get('theme')==='light'?'light':'dark';function applyTheme(){document.documentElement.dataset.theme=theme;$('theme').innerHTML=ICONS[theme==='dark'?'sun':'moon'];$('theme').setAttribute('aria-label','Switch to '+(theme==='dark'?'light':'dark')+' theme');document.querySelector('meta[name=theme-color]').content=theme==='dark'?'#0b1120':'#f4f6fa'}applyTheme();$('theme').onclick=()=>{theme=theme==='dark'?'light':'dark';storage.set('theme',theme);applyTheme()};
+function fullState(){const active=!!document.fullscreenElement||document.body.classList.contains('expanded');$('fullscreen').innerHTML=ICONS[active?'collapse':'expand'];$('fullscreen').setAttribute('aria-label',active?'Exit full screen or expanded view':'Enter full screen or expanded view')};fullState();document.addEventListener('fullscreenchange',fullState);$('fullscreen').onclick=async()=>{if(document.fullscreenElement){try{await document.exitFullscreen()}catch{} }else if(document.body.classList.contains('expanded')){document.body.classList.remove('expanded')}else{try{if(!document.documentElement.requestFullscreen)throw Error();await document.documentElement.requestFullscreen()}catch{document.body.classList.add('expanded')}}fullState()};
+const modes=['Learn','Practice','Challenge'];function showMode(name,focus=false){stopSpeech();modes.forEach(m=>{const active=m===name;const tab=$('tab'+m);tab.setAttribute('aria-selected',String(active));tab.tabIndex=active?0:-1;$(m.toLowerCase()).hidden=!active;if(active&&focus)tab.focus()})}modes.forEach((m,i)=>{const tab=$('tab'+m);tab.onclick=()=>showMode(m);tab.onkeydown=e=>{let n;if(e.key==='ArrowRight')n=(i+1)%3;else if(e.key==='ArrowLeft')n=(i+2)%3;else if(e.key==='Home')n=0;else if(e.key==='End')n=2;else return;e.preventDefault();showMode(modes[n],true)}});
+const synth=window.speechSynthesis;let utterance=null,speechToken=0;function englishVoice(){if(!synth)return null;const voices=synth.getVoices().filter(v=>/^en(?:-|_)/i.test(v.lang)||v.lang==='en');return voices.find(v=>/^en[-_]US$/i.test(v.lang)&&v.localService)||voices.find(v=>/^en[-_]US$/i.test(v.lang))||voices.find(v=>v.localService)||voices[0]||null}function audioAvailable(){return !!synth&&typeof SpeechSynthesisUtterance!=='undefined'}function audioMessage(msg){$('audioStatus').textContent=msg}function stopSpeech(){speechToken++;if(synth)synth.cancel();utterance=null}function speak(parts,rate=.85){if(!audioAvailable()){audioMessage('Speech is not available in this browser. Try another device or browser.');return}stopSpeech();audioMessage('');const token=speechToken;const voice=englishVoice();let i=0;const next=()=>{if(token!==speechToken||i>=parts.length){if(token===speechToken)utterance=null;return}const u=new SpeechSynthesisUtterance(parts[i++]);u.lang=voice?.lang||'en-US';if(voice)u.voice=voice;u.rate=rate;utterance=u;u.onend=()=>{if(token===speechToken)setTimeout(next,parts.length>1?130:0)};u.onerror=e=>{if(token===speechToken&&!['canceled','interrupted'].includes(e.error)){stopSpeech();audioMessage('Audio could not play. Check your English voice, connection and device volume.')}};try{synth.speak(u)}catch{audioMessage('Audio could not play on this device.')}};next()}
+function updateAudio(){if(!audioAvailable())audioMessage('Speech is unavailable. Learn and visual practice still work.');else if(!navigator.onLine&&!englishVoice()?.localService)audioMessage('Offline: speech may require a downloaded English voice.');else audioMessage('')}
+if(synth){synth.addEventListener?.('voiceschanged',updateAudio)}
+let offlineReady=false;function updateConnection(){$('connectionDot').classList.toggle('online',navigator.onLine);$('connection').textContent=(navigator.onLine?'Online':'Offline')+(offlineReady?' · App cached for offline use':' · Offline cache not confirmed');updateAudio()}window.addEventListener('online',updateConnection);window.addEventListener('offline',updateConnection);updateConnection();
+if('serviceWorker'in navigator&&location.protocol!=='file:'){navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{offlineReady=true;updateConnection()}).catch(()=>updateConnection())}
+function setLetter(card,show){const flip=card.querySelector('.flip');flip.classList.toggle('revealed',show);flip.setAttribute('aria-pressed',String(show));card.querySelector('.letter-front').hidden=show;card.querySelector('.letter-back').hidden=!show}
+for(const [char,approx,ipa,spoken]of LETTERS){const card=el('div','letter');const flip=el('button','flip');flip.type='button';flip.setAttribute('aria-label','Reveal pronunciation of '+char);const front=el('span','letter-front');front.append(el('span','big',char+char.toLowerCase()));const back=el('span','letter-back');back.append(el('span','big',approx),el('span','hint',' /'+ipa+'/'));back.hidden=true;flip.append(front,back);const audio=el('button','audio');audio.type='button';audio.setAttribute('aria-label','Listen to letter '+char);audioIcon(audio);audio.onclick=()=>speak([spoken],.8);card.append(flip,audio);flip.onclick=()=>setLetter(card,flip.getAttribute('aria-pressed')!=='true');setLetter(card,false);$('alphabet').append(card)}
+$('flipAll').onclick=()=>document.querySelectorAll('.letter').forEach(c=>setLetter(c,true));$('resetAll').onclick=()=>document.querySelectorAll('.letter').forEach(c=>setLetter(c,false));
+for(const select of document.querySelectorAll('.level')){for(const [val,label]of [['all','All levels'],['a1','A1'],['a2','A2'],['b1','B1'],['custom','Custom words']]){const o=el('option','',label);o.value=val;select.append(o)}}
+const customEditors=[];function renderCustom(container){const details=el('details','custom');const summary=el('summary','','Custom words');const guide=el('p','muted','Enter one English word per line or separate words with commas. Up to 200 unique words, 1–30 letters each.');const input=el('textarea');input.setAttribute('aria-label','Custom word list');input.placeholder='apple\nbanana\norange';input.value=custom.join('\n');const actions=el('div','actions');const save=el('button','primary','Save words');const clear=el('button','','Clear list');const status=el('p','message');status.setAttribute('role','status');actions.append(save,clear);details.append(summary,guide,input,actions,status);container.append(details);customEditors.push({input,status,details});save.onclick=()=>{const raw=input.value.toLowerCase().split(/[\s,;]+/).filter(Boolean);const bad=raw.filter(w=>!validWord(w));if(bad.length){status.textContent='Invalid words: '+bad.slice(0,5).join(', ')+'. Use letters A–Z only.';return}const list=unique(raw);if(list.length>200){status.textContent='Use no more than 200 unique words.';return}saveCustom(list)};clear.onclick=()=>{if(!custom.length&&!input.value.trim())return;if(confirm('Clear the saved custom word list?'))saveCustom([])}}
+function saveCustom(list){custom=list;storage.set('custom',JSON.stringify(custom));for(const ed of customEditors){ed.input.value=custom.join('\n');ed.status.textContent=custom.length+' unique words saved.'}if($('practiceLevel').value==='custom')startPractice();updateSetup()}
+renderCustom($('customPractice'));renderCustom($('customChallenge'));
+let practiceDeck=[],practiceIndex=0,practiceRevealed=false;function startPractice(avoid=''){stopSpeech();practiceDeck=shuffle(pool($('practiceLevel').value));if(practiceDeck.length>1&&practiceDeck[0]===avoid)[practiceDeck[0],practiceDeck[1]]=[practiceDeck[1],practiceDeck[0]];practiceIndex=0;practiceRevealed=false;renderPractice()}
+function renderPractice(){const word=practiceDeck[practiceIndex];const total=practiceDeck.length;const count=word?practiceIndex+1:0;$('practiceCount').textContent='Word '+count+' of '+total;$('practicePercent').textContent=total?Math.round(count/total*100)+'%':'0%';$('practiceProgress').max=total||1;$('practiceProgress').value=count;$('practiceWord').textContent=word?word.toUpperCase():'No words yet';$('practiceSpelling').textContent=word?[...word.toUpperCase()].map(c=>letterMap.get(c)[1]).join(' · '):'';$('practiceSpelling').hidden=!practiceRevealed;$('wordCard').classList.toggle('revealed',practiceRevealed);$('wordCard').setAttribute('aria-pressed',String(practiceRevealed));$('wordCard').disabled=!word;$('practiceHint').textContent=word?(practiceRevealed?'Tap to hide the spelling':'Tap to reveal the spelling'):'Add and save a custom list to start.';$('listenWord').disabled=!word;$('listenSpelling').disabled=!word;$('prevWord').disabled=practiceIndex===0;$('nextWord').disabled=!word;$('nextWord').textContent=count===total&&total?'Restart list':'Next word';$('practiceNote').textContent=total?'No repeated words until you finish the list.':''}
+$('practiceLevel').onchange=()=>{if($('practiceLevel').value==='custom')customEditors[0].details.open=true;startPractice()};$('wordCard').onclick=()=>{practiceRevealed=!practiceRevealed;renderPractice()};$('prevWord').onclick=()=>{if(practiceIndex>0){stopSpeech();practiceIndex--;practiceRevealed=false;renderPractice()}};$('nextWord').onclick=()=>{if(!practiceDeck.length)return;if(practiceIndex===practiceDeck.length-1)startPractice(practiceDeck[practiceIndex]);else{stopSpeech();practiceIndex++;practiceRevealed=false;renderPractice()}};audioIcon($('listenWord'));audioIcon($('listenSpelling'));$('listenWord').onclick=()=>speak([practiceDeck[practiceIndex]]);$('listenSpelling').onclick=()=>speak([...practiceDeck[practiceIndex].toUpperCase()].map(c=>letterMap.get(c)[3]),.78);
+let round=null;function updateSetup(){const count=pool($('challengeLevel').value).length;const requested=Number($('challengeLength').value);$('setupInfo').textContent=count?Math.min(count,requested)+' different words in this round.':'Add custom words to start.';$('startChallenge').disabled=!count||!audioAvailable();if(!audioAvailable())$('setupInfo').textContent+=' A browser with speech support is required.'}
+$('challengeLevel').onchange=()=>{if($('challengeLevel').value==='custom')customEditors[1].details.open=true;updateSetup()};$('challengeLength').onchange=updateSetup;
+function stage(name){for(const n of ['Setup','Play','Results'])$('challenge'+n).hidden=n!==name}function startRound(words){stopSpeech();if(!words.length)return;round={deck:shuffle(words),index:0,correct:0,wrong:[],answered:false,ended:false};stage('Play');renderQuestion();$('challengeListen').focus()}
+function renderQuestion(){if(!round||round.ended)return;round.answered=false;$('correct').textContent=round.correct;$('incorrect').textContent=round.wrong.length;$('question').textContent=(round.index+1)+'/'+round.deck.length;$('challengeProgress').max=round.deck.length;$('challengeProgress').value=round.correct+round.wrong.length;$('answer').value='';$('answer').disabled=false;$('checkAnswer').disabled=false;$('nextQuestion').disabled=true;$('nextQuestion').textContent=round.index===round.deck.length-1?'See results':'Next question';$('feedback').textContent='';$('feedback').className='feedback'}
+$('startChallenge').onclick=()=>{const words=shuffle(pool($('challengeLevel').value)).slice(0,Number($('challengeLength').value));startRound(words)};audioIcon($('challengeListen'));$('challengeListen').onclick=()=>{if(round&&!round.ended)speak([round.deck[round.index]],.85)};$('slowListen').onclick=()=>{if(round&&!round.ended)speak([round.deck[round.index]],.6)};
+$('answerForm').onsubmit=e=>{e.preventDefault();if(!round||round.ended||round.answered)return;const answer=$('answer').value.trim().toLowerCase();if(!answer){$('feedback').textContent='Type your answer first.';$('answer').focus();return}const expected=round.deck[round.index];round.answered=true;if(answer===expected){round.correct++;$('feedback').className='feedback good';$('feedback').textContent='Correct! '+expected.toUpperCase()}else{round.wrong.push({word:expected,answer});$('feedback').className='feedback bad';$('feedback').textContent='Correct spelling: '+expected.toUpperCase()}$('correct').textContent=round.correct;$('incorrect').textContent=round.wrong.length;$('challengeProgress').value=round.correct+round.wrong.length;$('answer').disabled=true;$('checkAnswer').disabled=true;$('nextQuestion').disabled=false;$('nextQuestion').focus()};
+$('nextQuestion').onclick=()=>{if(!round||!round.answered||round.ended)return;stopSpeech();if(round.index===round.deck.length-1)finishRound();else{round.index++;renderQuestion();$('challengeListen').focus()}};
+function finishRound(){if(!round||round.ended)return;stopSpeech();round.ended=true;stage('Results');const attempted=round.correct+round.wrong.length;$('score').textContent=attempted?Math.round(round.correct/attempted*100)+'%':'—';$('summary').textContent=round.correct+' correct · '+round.wrong.length+' incorrect · '+attempted+' of '+round.deck.length+' answered';$('mistakes').replaceChildren();for(const item of round.wrong)$('mistakes').append(el('li','',item.word.toUpperCase()+' — Your answer: '+item.answer));$('mistakesBox').hidden=!round.wrong.length;$('reviewMistakes').hidden=!round.wrong.length;$('newChallenge').focus()}
+$('endChallenge').onclick=()=>{if(confirm('End this round and see your results?'))finishRound()};$('reviewMistakes').onclick=()=>{if(round?.wrong.length)startRound(round.wrong.map(x=>x.word))};$('newChallenge').onclick=()=>{stopSpeech();round=null;stage('Setup');updateSetup();$('startChallenge').focus()};
+startPractice();updateSetup();
+</script>
 </body>
 </html>
